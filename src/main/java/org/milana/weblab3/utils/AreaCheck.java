@@ -24,7 +24,7 @@ public class AreaCheck {
     }
 
     public boolean isRectangleHit(BigDecimal x, BigDecimal y, BigDecimal r){
-        return (x.compareTo(zero) <= 0 && y.compareTo(zero) >= 0) && (x.compareTo(r.negate()) >= 0 && y.compareTo(r) >= 0);
+        return (x.compareTo(zero) <= 0 && y.compareTo(zero) >= 0) && (x.compareTo(r.negate()) >= 0 && y.compareTo(r) <= 0);
     }
 
     public boolean isTriangleHit(BigDecimal x, BigDecimal y, BigDecimal r){

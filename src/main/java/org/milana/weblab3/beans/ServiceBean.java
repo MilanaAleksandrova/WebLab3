@@ -5,6 +5,7 @@ import jakarta.inject.Named;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
+import org.milana.weblab3.utils.*;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
@@ -12,13 +13,11 @@ import java.time.format.DateTimeFormatter;
 import java.util.LinkedList;
 import java.util.List;
 
-import org.milana.weblab3.utils.*;
-
 @Getter
 @Setter
 @ToString
-@ApplicationScoped
 @Named("service")
+@ApplicationScoped
 public class ServiceBean implements Serializable {
     private final AreaCheck areaCheck;
     private final DataBaseController dbc;
@@ -57,5 +56,3 @@ public class ServiceBean implements Serializable {
         return LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss"));
     }
 }
-
-

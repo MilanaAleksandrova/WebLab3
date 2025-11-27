@@ -1,35 +1,72 @@
 package org.milana.weblab3.beans;
 
-import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.faces.annotation.ManagedProperty;
+import jakarta.annotation.PostConstruct;
+import jakarta.enterprise.context.SessionScoped;
 import jakarta.faces.context.FacesContext;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import lombok.Getter;
 import lombok.Setter;
-
-import org.milana.weblab3.utils.*;
+import org.milana.weblab3.utils.HitResult;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.LinkedList;
+import java.util.UUID;
 import java.util.function.Function;
 
 @Getter
 @Setter
 @Named("client")
-@ApplicationScoped
+@SessionScoped
 public class ClientBean implements Serializable {
-    private final String sessionId;
-    private final LinkedList<HitResult> currentHits;
+    private static final long serialVersionUID = 1L;
 
-    @ManagedProperty(value = "#{coordinates}")
+    private String sessionId;
+    private final LinkedList<HitResult> currentHits = new LinkedList<>();
+
     private Coordinates coordinates = new Coordinates();
-    @ManagedProperty(value = "{#service}")
-    private ServiceBean service = new ServiceBean();
 
-    public ClientBean() {
-        this.sessionId = FacesContext.getCurrentInstance().getExternalContext().getSessionId(true);
-        this.currentHits = service.getUserHits(sessionId);
+    private final java.util.List<BigDecimal> xValues = java.util.List.of(
+            BigDecimal.valueOf(-4),
+            BigDecimal.valueOf(-3),
+            BigDecimal.valueOf(-2),
+            BigDecimal.valueOf(-1),
+            BigDecimal.valueOf(0),
+            BigDecimal.valueOf(1),
+            BigDecimal.valueOf(2),
+            BigDecimal.valueOf(3),
+            BigDecimal.valueOf(4)
+    );
+
+    private final java.util.List<BigDecimal> rValues = java.util.List.of(
+            BigDecimal.valueOf(1),
+            BigDecimal.valueOf(2),
+            BigDecimal.valueOf(3),
+            BigDecimal.valueOf(4),
+            BigDecimal.valueOf(5)
+    );
+
+    @Inject
+    private ServiceBean service;
+
+    @PostConstruct
+    public void init() {
+        FacesContext facesContext = FacesContext.getCurrentInstance();
+        if (facesContext != null) {
+            sessionId = facesContext.getExternalContext().getSessionId(true);
+        } else {
+            sessionId = UUID.randomUUID().toString();
+        }
+
+        try {
+            LinkedList<HitResult> hits = service != null ? service.getUserHits(sessionId) : new LinkedList<>();
+            if (hits != null) {
+                currentHits.addAll(hits);
+            }
+        } catch (Exception e) {
+            System.err.println("MEOW error on init client bean: " + e.getMessage());
+        }
     }
 
     public void makeUserRequest() {
@@ -50,7 +87,6 @@ public class ClientBean implements Serializable {
     }
 
     public void makeRequest(Coordinates coordinates) {
-        System.out.println("Making user request MEOW");
         HitResult hitResult = service.processRequest(this.sessionId, coordinates);
 
         if (hitResult != null) {
@@ -62,4 +98,60 @@ public class ClientBean implements Serializable {
         currentHits.clear();
         service.clearUserHits(this.sessionId);
     }
+
+    public void selectRadius(BigDecimal value) {
+        if (value != null) {
+            coordinates.setR(value);
+        }
+    }
+
+    public String getRadiusAsString() {
+        return formatDecimalDefault(coordinates.getR(), "1");
+    }
+
+    public String getResultsAsJson() {
+        StringBuilder builder = new StringBuilder("[");
+        for (int i = 0; i < currentHits.size(); i++) {
+            HitResult hit = currentHits.get(i);
+            builder.append("{")
+                    .append("\"x\":").append(formatDecimal(hit.getX())).append(',')
+                    .append("\"y\":").append(formatDecimal(hit.getY())).append(',')
+                    .append("\"r\":").append(formatDecimal(hit.getR())).append(',')
+                    .append("\"currentTime\":\"").append(escape(hit.getCurrentTime())).append("\",")
+                    .append("\"result\":").append(hit.isResult())
+                    .append("}");
+            if (i < currentHits.size() - 1) {
+                builder.append(',');
+            }
+        }
+        builder.append(']');
+        return builder.toString();
+    }
+
+    public java.util.List<BigDecimal> getxValues() {
+        return xValues;
+    }
+
+    public java.util.List<BigDecimal> getrValues() {
+        return rValues;
+    }
+
+    private String formatDecimal(BigDecimal value) {
+        return formatDecimalDefault(value, "null");
+    }
+
+    private String formatDecimalDefault(BigDecimal value, String defaultValue) {
+        if (value == null) {
+            return defaultValue;
+        }
+        return value.stripTrailingZeros().toPlainString();
+    }
+
+    private String escape(String value) {
+        if (value == null) {
+            return "";
+        }
+        return value.replace("\\", "\\\\").replace("\"", "\\\"");
+    }
+
 }
