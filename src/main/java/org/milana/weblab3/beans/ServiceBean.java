@@ -36,7 +36,11 @@ public class ServiceBean implements Serializable {
     }
 
     public HitResult processRequest(String sessionId, Coordinates coordinates) {
-        if (!Validation.validate(coordinates)) {
+        return processRequest(sessionId, coordinates, false);
+    }
+
+    public HitResult processRequest(String sessionId, Coordinates coordinates, boolean skipValidation) {
+        if (!skipValidation && !Validation.validate(coordinates)) {
             System.out.println("ERROR MEOW");
             return null;
         }

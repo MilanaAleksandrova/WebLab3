@@ -80,7 +80,10 @@ public class ClientBean implements Serializable {
 
         try {
             Coordinates coordinates = new Coordinates(getParam.apply("x"), getParam.apply("y"), getParam.apply("r"));
-            makeRequest(coordinates);
+            HitResult hitResult = service.processRequest(this.sessionId, coordinates, true);
+            if (hitResult != null) {
+                this.currentHits.addFirst(hitResult);
+            }
         } catch (NullPointerException | NumberFormatException e) {
             System.out.println("MEOW ERROR REQUEST PARAMS PARSE");
         }

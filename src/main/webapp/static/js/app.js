@@ -212,14 +212,16 @@
         hideError();
         const coords = board.getUsrCoordsOfMouse(event);
         if (!coords || coords.length < 2) return;
+        const boundedX = clamp(coords[0], -6, 6);
+        const boundedY = clamp(coords[1], -6, 6);
 
         const hiddenX = document.getElementById('graph-x');
         const hiddenY = document.getElementById('graph-y');
         const hiddenR = document.getElementById('graph-r');
         if (!hiddenX || !hiddenY || !hiddenR) return;
 
-        hiddenX.value = coords[0].toFixed(3);
-        hiddenY.value = coords[1].toFixed(3);
+        hiddenX.value = boundedX.toFixed(3);
+        hiddenY.value = boundedY.toFixed(3);
         hiddenR.value = radius;
 
         const button = document.getElementById(config.graphFormSubmitId);
@@ -231,8 +233,11 @@
             showError('Выберите координату X.');
             return false;
         }
-        const yNum = parseFloat((y || '').replace(',', '.'));
-        if (isNaN(yNum) || yNum < -5 || yNum > 3) {
+        const normalized = (y || '').replace(',', '.');
+        const yNum = parseFloat(normalized);
+        const invalidY = isNaN(yNum) || yNum < -5 || yNum > 3;
+        setYWarningVisible(invalidY);
+        if (invalidY) {
             showError('Координата Y должна быть числом в диапазоне от -5 до 3.');
             return false;
         }
@@ -270,9 +275,12 @@
         const value = event.target.value.replace(',', '.');
         if (value && !isNaN(value)) {
             const num = parseFloat(value);
-            event.target.style.borderColor = (num < -5 || num > 3) ? '#e74c3c' : '#bdc3c7';
+            const invalid = num < -5 || num > 3;
+            event.target.style.borderColor = invalid ? '#e74c3c' : '#bdc3c7';
+            setYWarningVisible(invalid);
         } else {
             event.target.style.borderColor = '#bdc3c7';
+            setYWarningVisible(!!value);
         }
     }
 
@@ -300,4 +308,15 @@
     window.redrawHitArea = function () {
         drawArea();
     };
+
+    function clamp(value, min, max) {
+        return Math.max(min, Math.min(max, value));
+    }
+
+    function setYWarningVisible(visible) {
+        const warning = document.getElementById('y-warning');
+        if (warning) {
+            warning.style.display = visible ? 'block' : 'none';
+        }
+    }
 })();

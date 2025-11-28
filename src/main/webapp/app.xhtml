@@ -13,7 +13,7 @@
     </h:head>
     <h:body>
         <div class="header">
-            ФИО: Александрова Милана Сергеевна | Группа: P3214 | Вариант: 99312
+            ФИО: Александрова Милана Сергеевна | Группа: P3214 | Вариант: 3133
             <span class="header-link">
                 <h:link outcome="index">На стартовую</h:link>
             </span>
@@ -34,13 +34,15 @@
                                 </h:selectOneMenu>
                             </div>
 
-                            <div class="form-group">
+                            <div class="form-group" style="margin-bottom: 18px;">
                                 <label for="point-form:y-value">Координата Y:</label>
                                 <h:inputText id="y-value" value="#{client.coordinates.y}" required="true"
-                                             placeholder="Введите Y от -5 до 3" styleClass="text-input">
+                                             styleClass="text-input">
+                                    <f:passThroughAttribute name="placeholder" value="от -5 до 3"/>
                                     <f:converter converterId="jakarta.faces.BigDecimal"/>
                                     <f:validateDoubleRange minimum="-5" maximum="3"/>
                                 </h:inputText>
+                                <div class="input-warning" id="y-warning">Введите число от -5 до 3.</div>
                                 <h:message for="y-value" styleClass="validation-message"/>
                             </div>
 
@@ -108,10 +110,6 @@
                                               value="#{hit.result ? 'Попадание' : 'Промах'}"/>
                             </h:column>
                         </h:dataTable>
-
-                        <h:link outcome="index" styleClass="back-link">
-                            Вернуться на старт
-                        </h:link>
                     </div>
                 </td>
             </tr>

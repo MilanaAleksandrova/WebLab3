@@ -14,7 +14,7 @@ public class DataBaseController {
     public DataBaseController() {
         try {
             this.sessionFactory = new Configuration()
-                    .configure("hibernate.cfg.xml")
+                    .configure("META-INF/hibernate.cfg.xml")
                     .addAnnotatedClass(HitResult.class)
                     .buildSessionFactory();
 
