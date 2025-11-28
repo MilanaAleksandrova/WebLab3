@@ -50,12 +50,12 @@
                                     <div class="radius-links" id="radius-links" data-selected-r="#{client.radiusAsString}">
                                         <ui:repeat value="#{client.rValues}" var="rValue">
                                             <h:commandLink value="#{rValue}"
-                                                           styleClass="#{client.coordinates.r != null and client.coordinates.r.compareTo(rValue) == 0 ? 'radius-link active' : 'radius-link'}"
+                                                           styleClass="radius-link"
                                                            action="#{client.selectRadius(rValue)}"
                                                            immediate="true"
                                                            onclick="return window.setClientRadius(#{rValue}, this);">
                                                 <f:passThroughAttribute name="data-radius" value="#{rValue}"/>
-                                                <f:ajax execute="@this" render="radius-panel results-table script"/>
+                                                <f:ajax execute="@this" render="radius-panel results-table script graph-form:graph-r"/>
                                             </h:commandLink>
                                         </ui:repeat>
                                     </div>
@@ -120,7 +120,7 @@
         <h:form id="graph-form" prependId="false">
             <input type="hidden" id="graph-x" name="x"/>
             <input type="hidden" id="graph-y" name="y"/>
-            <input type="hidden" id="graph-r" name="r"/>
+            <input type="hidden" id="graph-r" name="r" value="#{client.coordinates.r}"/>
             <h:commandButton id="graphSubmit" style="display:none" action="#{client.makeRemoteRequest}">
                 <f:ajax execute="@form" render="results-table script"/>
             </h:commandButton>
@@ -139,8 +139,8 @@
             <h:outputScript>
                 window.appConfig = window.appConfig || {};
                 window.appConfig.results = #{client.resultsAsJson};
-                if (window.updateHiddenRadiusFromDom) {
-                    window.updateHiddenRadiusFromDom();
+                if (window.setRadiusFromServer) {
+                    window.setRadiusFromServer(#{client.radiusAsString});
                 }
                 if (window.updateResultsFromServer) {
                     window.updateResultsFromServer(window.appConfig.results);

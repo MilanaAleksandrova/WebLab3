@@ -11,6 +11,7 @@
         board = initBoard();
         selectedRadius = getSelectedRadius() || 1;
         updateHiddenRadiusField();
+        highlightRadius();
         drawArea();
         updateCurrentTime();
         setInterval(updateCurrentTime, 1000);
@@ -35,9 +36,27 @@
         window.updateHiddenRadiusFromDom = () => {
             selectedRadius = getSelectedRadius() || selectedRadius;
             updateHiddenRadiusField();
+            drawArea();
             highlightRadius();
         };
 
+        window.setRadiusFromServer = function (value) {
+            const parsed = parseFloat(value);
+            if (!isNaN(parsed)) {
+                selectedRadius = parsed;
+                updateHiddenRadiusField();
+                drawArea();
+                highlightRadius();
+            }
+        };
+
+        if (window.jsf && window.jsf.ajax && typeof window.jsf.ajax.addOnEvent === 'function') {
+            window.jsf.ajax.addOnEvent(event => {
+                if (event && event.status === 'success') {
+                    window.updateHiddenRadiusFromDom();
+                }
+            });
+        }
     });
 
     function updateHiddenRadiusField() {
@@ -77,8 +96,13 @@
     }
 
     function getSelectedRadius() {
-        if (selectedRadius !== null && !isNaN(selectedRadius)) {
-            return selectedRadius;
+        const hidden = document.getElementById('graph-r');
+        if (hidden) {
+            const hiddenVal = parseFloat(hidden.value);
+            if (!isNaN(hiddenVal)) {
+                selectedRadius = hiddenVal;
+                return hiddenVal;
+            }
         }
         const links = document.getElementById('radius-links');
         if (links) {
@@ -88,15 +112,7 @@
                 return value;
             }
         }
-        const hidden = document.getElementById('graph-r');
-        if (hidden) {
-            const hiddenVal = parseFloat(hidden.value);
-            if (!isNaN(hiddenVal)) {
-                selectedRadius = hiddenVal;
-                return hiddenVal;
-            }
-        }
-        return null;
+        return selectedRadius !== null && !isNaN(selectedRadius) ? selectedRadius : null;
     }
 
     function drawArea() {
@@ -262,7 +278,10 @@
 
     function highlightRadius(element) {
         const links = document.querySelectorAll('#radius-links .radius-link');
-        links.forEach(link => link.classList.remove('client-active'));
+        links.forEach(link => {
+            link.classList.remove('client-active');
+            link.classList.remove('active');
+        });
 
         if (element) {
             element.classList.add('client-active');
@@ -276,14 +295,6 @@
                 link.classList.add('client-active');
             }
         });
-    }
-
-    function highlightRadius(element) {
-        const links = document.querySelectorAll('#radius-links .radius-link');
-        links.forEach(link => link.classList.remove('client-active'));
-        if (element) {
-            element.classList.add('client-active');
-        }
     }
 
     window.redrawHitArea = function () {
